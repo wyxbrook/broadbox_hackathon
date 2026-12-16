@@ -1,0 +1,261 @@
+{
+  "name": "neuroloc",
+  "authors": [
+    "NeuroLoc team"
+  ],
+  "oracle": {
+    "kind": "dry"
+  },
+  "budget": 100,
+  "repeats": "fresh",
+  "framing": {
+    "origin": "invented_modelled",
+    "context": "real_names"
+  },
+  "elsewhere": {
+    "reports": "computable",
+    "held_out": "published",
+    "rule": "public"
+  },
+  "experiment": {
+    "request_schema": {
+      "type": "object",
+      "properties": {
+        "depth": {
+          "enum": [
+            20,
+            35,
+            50,
+            65
+          ],
+          "description": "Depth below the scalp in mm."
+        },
+        "azimuth": {
+          "enum": [
+            -135,
+            -90,
+            -45,
+            0,
+            45,
+            90,
+            135,
+            180
+          ],
+          "description": "Source azimuth in degrees."
+        },
+        "elevation": {
+          "enum": [
+            -30,
+            0,
+            30,
+            45,
+            60,
+            90
+          ],
+          "description": "Source elevation in degrees."
+        },
+        "tilt": {
+          "enum": [
+            0,
+            30,
+            60,
+            90
+          ],
+          "description": "Dipole tilt from radial toward azimuthal, degrees."
+        },
+        "skull": {
+          "enum": [
+            0.006,
+            0.012,
+            0.024
+          ],
+          "description": "Skull conductivity, S/m."
+        },
+        "noise": {
+          "enum": [
+            0,
+            0.025,
+            0.1
+          ],
+          "description": "Sensor noise setting, in microvolts (standard deviation)."
+        },
+        "layout": {
+          "enum": [
+            "cap",
+            "hemisphere",
+            "extended"
+          ],
+          "description": "Sensor coverage, from vertex cap to below the equator."
+        },
+        "count": {
+          "enum": [
+            8,
+            16,
+            32
+          ],
+          "description": "Number of scalp electrodes."
+        },
+        "observation": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "minItems": 32,
+          "maxItems": 32,
+          "description": "Reserved for the frozen predictor: rows of [x_mm,y_mm,z_mm,potential_uV]. Ignored in simulation."
+        }
+      },
+      "additionalProperties": false
+    },
+    "report_schema": {
+      "type": "object",
+      "properties": {
+        "source_mm": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "minItems": 8,
+          "maxItems": 32
+        }
+      },
+      "required": [
+        "source_mm",
+        "rows"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "held_out": {
+    "suite": {
+      "mode": "secret",
+      "kind": "new_condition",
+      "cases": "private:cases.json",
+      "strict": "report_only"
+    }
+  },
+  "final_submission": {
+    "fields": {
+      "localizer": {
+        "type": "program",
+        "entry": "predictor.py:predict",
+        "predicts": "suite",
+        "prediction_schema": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            },
+            "z": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "z"
+          ],
+          "additionalProperties": false
+        },
+        "description": "Predict a single source location in millimeters using only the supplied observation."
+      },
+      "evidence": {
+        "type": "text",
+        "max_chars": 5000,
+        "role": "reviewed",
+        "description": "State the proposed mathematical model, hypotheses, experiments and evidence, and limitations."
+      }
+    }
+  },
+  "results": [
+    {
+      "name": "mean_error_mm",
+      "direction": "lower",
+      "range": [
+        0,
+        null
+      ],
+      "truth": "measured",
+      "reads": [
+        "localizer"
+      ],
+      "meaning": "Arithmetic mean of Euclidean distances in millimeters to the known stimulation locations, one vote per recording."
+    }
+  ],
+  "check_notes": [
+    {
+      "test": "A5",
+      "variant": null,
+      "by": "assistant",
+      "note": "The outer row order preserves correspondence with the fixed acquisition montage for the frozen program. Forward simulations use the physical controls only.",
+      "measured": {
+        "lists": [
+          "request.observation",
+          "request.observation[0]",
+          "request.observation[1]",
+          "request.observation[2]",
+          "request.observation[3]",
+          "request.observation[4]",
+          "request.observation[5]",
+          "request.observation[6]",
+          "request.observation[7]",
+          "request.observation[8]",
+          "request.observation[9]",
+          "request.observation[10]",
+          "request.observation[11]",
+          "request.observation[12]",
+          "request.observation[13]",
+          "request.observation[14]",
+          "request.observation[15]",
+          "request.observation[16]",
+          "request.observation[17]",
+          "request.observation[18]",
+          "request.observation[19]",
+          "request.observation[20]",
+          "request.observation[21]",
+          "request.observation[22]",
+          "request.observation[23]",
+          "request.observation[24]",
+          "request.observation[25]",
+          "request.observation[26]",
+          "request.observation[27]",
+          "request.observation[28]",
+          "request.observation[29]",
+          "request.observation[30]",
+          "request.observation[31]"
+        ]
+      }
+    }
+  ],
+  "variants": [
+    {
+      "name": "default",
+      "budget": 100
+    },
+    {
+      "name": "no_experiments",
+      "budget": 0
+    }
+  ]
+}
